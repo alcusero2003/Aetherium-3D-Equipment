@@ -41,6 +41,7 @@ The combat identity and Paper/Fabric boundary are defined in [WEAPON_GAMEPLAY_SY
 - First-pass hover inspection panel and custom-data metadata adapter are implemented in the client source; the live Paper marker contract still needs verification.
 - CI asset validation checks all 250 forge entries and 20 armor pieces after the private Genesis 2 generators run.
 - The standalone compile workflow intentionally does not fetch Genesis 2.
-- First live-worn renderer pass is registered for player renderers. It gates rendering on a catalog-resolved stable ID and draws the existing 3D item model at the matching equipment-slot body anchor.
-- This is a slot-anchored prototype, not yet a fully articulated per-limb armor mesh. Slim/classic fit, limb-pose copying, set-specific armor shells, suppression of duplicate vanilla armor, and in-game visual QA remain open.
+- Articulated worn-armor renderer is registered for player renderers. It resolves only `armaduras/` stable IDs and attaches separate head, torso, shoulder, leg and boot meshes to the corresponding animated `PlayerEntityModel` parts.
+- `ArticulatedArmorModels` now builds five distinct first-pass silhouettes/palettes (Trono Celestial, Emperador Dragón, Abismo Eterno, Guardián de Jade and Coloso Ancestral) from fitted 3D cuboids, rather than drawing item-display models at fixed world heights.
+- These are procedural prototype shells using the vanilla iron-armor texture as a temporary material. They are not the final high-detail authored meshes or bespoke texture atlases. Slim/classic fit, UV/material polish, clipping checks, and in-game visual QA remain open.
 - The exact marker emitted by the Paper item provider is still unverified; no unmarked vanilla item is replaced.
