@@ -121,9 +121,13 @@ public final class EquipmentCatalog {
                             "Invalid stable equipment ID '" + id + "' in " + resourceId
                     );
                 }
+                String category = optionalString(asset, "category");
+                if (category.isBlank() && requiredPrefix.equals("armaduras/")) {
+                    category = "armor";
+                }
                 entries.add(new Entry(
                         id,
-                        optionalString(asset, "category"),
+                        category,
                         optionalString(asset, "title")
                 ));
             }
