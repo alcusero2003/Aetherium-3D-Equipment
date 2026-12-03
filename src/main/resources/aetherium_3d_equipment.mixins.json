@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "aetherium_3d_equipment.refmap.json",
   "client": [
-    "HandledScreenTooltipMixin"
+    "HandledScreenTooltipMixin",
+    "HeldItemRendererMotionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
