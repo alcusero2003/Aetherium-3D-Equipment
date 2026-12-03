@@ -49,7 +49,7 @@ public final class EquipmentPreviewScreen extends Screen {
                     context,
                     modelCenterX - 34, modelTop,
                     modelCenterX + 34, modelBottom,
-                    58, (float) (modelCenterX - mouseX),
+                    58, dragYaw + (float) (modelCenterX - mouseX),
                     (float) (modelTop + 45 - mouseY),
                     client.player
             );
