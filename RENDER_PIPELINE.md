@@ -41,4 +41,6 @@ The combat identity and Paper/Fabric boundary are defined in [WEAPON_GAMEPLAY_SY
 - First-pass hover inspection panel and custom-data metadata adapter are implemented in the client source; the live Paper marker contract still needs verification.
 - CI asset validation checks all 250 forge entries and 20 armor pieces after the private Genesis 2 generators run.
 - The standalone compile workflow intentionally does not fetch Genesis 2.
-- Worn armor renderer, server marker adapter, and in-game visual QA are not yet complete.
+- First live-worn renderer pass is registered for player renderers. It gates rendering on a catalog-resolved stable ID and draws the existing 3D item model at the matching equipment-slot body anchor.
+- This is a slot-anchored prototype, not yet a fully articulated per-limb armor mesh. Slim/classic fit, limb-pose copying, set-specific armor shells, suppression of duplicate vanilla armor, and in-game visual QA remain open.
+- The exact marker emitted by the Paper item provider is still unverified; no unmarked vanilla item is replaced.
