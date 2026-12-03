@@ -36,6 +36,14 @@ public abstract class PlayerEntityModelMotionMixin {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null) return;
         if (state.handSwingProgress <= 0.02f) {
+            float previous = AETHERIUM$LAST_SWING_PROGRESS.getOrDefault(state.id, 0.0f);
+            if (previous > 0.60f) {
+                int lastTick = AETHERIUM$LAST_SWING_TICK.getOrDefault(state.id, -1000);
+                int beat = (int) client.world.getTime() - lastTick <= 12
+                        ? (AETHERIUM$COMBO_BEAT.getOrDefault(state.id, -1) + 1) % 3 : 0;
+                AETHERIUM$COMBO_BEAT.put(state.id, beat);
+                AETHERIUM$LAST_SWING_TICK.put(state.id, playerTick(client, state.id));
+            }
             AETHERIUM$SHURIKEN_RELEASED.remove(state.id);
             AETHERIUM$LAST_SWING_PROGRESS.remove(state.id);
             return;
@@ -54,14 +62,7 @@ public abstract class PlayerEntityModelMotionMixin {
         WeaponMotionProfile p = profile.get();
         float progress = state.handSwingProgress;
         float previous = AETHERIUM$LAST_SWING_PROGRESS.getOrDefault(state.id, 0.0f);
-        if (progress + 0.12f < previous && previous > 0.60f) {
-            int lastTick = AETHERIUM$LAST_SWING_TICK.getOrDefault(state.id, -1000);
-            int beat = player.age - lastTick <= 12
-                    ? (AETHERIUM$COMBO_BEAT.getOrDefault(state.id, -1) + 1) % 3 : 0;
-            AETHERIUM$COMBO_BEAT.put(state.id, beat);
-            AETHERIUM$LAST_SWING_TICK.put(state.id, player.age);
-            AETHERIUM$SHURIKEN_RELEASED.remove(state.id);
-        }
+
         AETHERIUM$LAST_SWING_PROGRESS.put(state.id, progress);
         int comboBeat = AETHERIUM$COMBO_BEAT.getOrDefault(state.id, 0);
         WeaponComboSequence combo = WeaponComboSequence.forSwing(p, comboBeat);
