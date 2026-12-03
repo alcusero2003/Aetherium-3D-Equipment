@@ -15,15 +15,19 @@ public final class AetheriumEquipmentClient implements ClientModInitializer {
     public void onInitializeClient() {
         catalog = EquipmentCatalog.load(MinecraftClient.getInstance());
         LOGGER.info(
-                "AETHERIUM 3D Equipment initialized: {} forge entries and {} armor pieces loaded.",
+                "AETHERIUM 3D Equipment initialized: {} forge entries, {} armor pieces, {} unique IDs.",
                 catalog.forge().size(),
-                catalog.armor().size()
+                catalog.armor().size(),
+                catalog.byId().size()
         );
-        if (catalog.forge().size() != 250 || catalog.armor().size() != 20) {
+        if (!catalog.isCompleteGenesis2Roster()) {
             LOGGER.warn(
-                    "Expected 250 forge entries and 20 armor pieces. " +
-                    "The Genesis 2 asset bundle may not have been included in this development run."
+                    "Incomplete equipment roster: expected 250 forge entries and 20 armor pieces; found {} and {}.",
+                    catalog.forge().size(),
+                    catalog.armor().size()
             );
+        } else {
+            LOGGER.info("Genesis 2 equipment catalog is complete and ready for renderer lookup.");
         }
     }
 
