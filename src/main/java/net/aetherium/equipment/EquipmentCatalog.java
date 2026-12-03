@@ -11,13 +11,17 @@ import net.minecraft.util.Identifier;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
- * Reads the Genesis 2 equipment catalogs from the bundled client resources.
- * Catalog IDs remain the stable bridge between server-issued item metadata,
- * generated model resources and client-side render features.
+ * Immutable runtime index for Genesis 2 equipment metadata.
+ *
+ * IDs are the integration contract between the Paper-side item metadata,
+ * resource-pack assets and client renderers. Renderers must resolve by this
+ * ID rather than by translated display names.
  */
 public final class EquipmentCatalog {
     private static final Identifier FORGE_CATALOG =
@@ -29,23 +33,68 @@ public final class EquipmentCatalog {
     }
 
     public record Entry(String id, String category, String title) {
+        public String modelId() {
+            return Identifier.of("aetherium", "item/" + pathOf(id)).toString();
+        }
+
+        public String textureId() {
+            return Identifier.of("aetherium", "item/" + pathOf(id)).toString();
+        }
+
+        private static String pathOf(String id) {
+            int separator = id.indexOf('/');
+            return separator >= 0 ? id.substring(separator + 1) : id;
+        }
     }
 
-    public record Snapshot(List<Entry> forge, List<Entry> armor) {
+    public record Snapshot(List<Entry> forge, List<Entry> armor,
+                           Map<String, Entry> byId) {
         public Snapshot {
             forge = List.copyOf(forge);
             armor = List.copyOf(armor);
+            byId = Map.copyOf(byId);
+        }
+
+        public Optional<Entry> find(String stableId) {
+            return Optional.ofNullable(byId.get(stableId));
+        }
+
+        public Optional<Entry> findForge(String path) {
+            return find(path.startsWith("forja/") ? path : "forja/" + path);
+        }
+
+        public Optional<Entry> findArmor(String path) {
+            return find(path.startsWith("armaduras/") ? path : "armaduras/" + path);
+        }
+
+        public boolean isCompleteGenesis2Roster() {
+            return forge.size() == 250 && armor.size() == 20;
         }
     }
 
     public static Snapshot load(MinecraftClient client) {
-        return new Snapshot(
-                readCatalog(client, FORGE_CATALOG),
-                readCatalog(client, ARMOR_CATALOG)
-        );
+        List<Entry> forge = readCatalog(client, FORGE_CATALOG, "forja/");
+        List<Entry> armor = readCatalog(client, ARMOR_CATALOG, "armaduras/");
+        Map<String, Entry> index = new LinkedHashMap<>();
+        for (Entry entry : forge) {
+            putUnique(index, entry);
+        }
+        for (Entry entry : armor) {
+            putUnique(index, entry);
+        }
+        return new Snapshot(forge, armor, index);
     }
 
-    private static List<Entry> readCatalog(MinecraftClient client, Identifier resourceId) {
+    private static void putUnique(Map<String, Entry> index, Entry entry) {
+        Entry previous = index.putIfAbsent(entry.id(), entry);
+        if (previous != null) {
+            throw new IllegalStateException("Duplicate equipment ID: " + entry.id());
+        }
+    }
+
+    private static List<Entry> readCatalog(MinecraftClient client,
+                                           Identifier resourceId,
+                                           String requiredPrefix) {
         Optional<Resource> resource = client.getResourceManager().getResource(resourceId);
         if (resource.isEmpty()) {
             AetheriumEquipmentClient.LOGGER.warn(
@@ -67,9 +116,16 @@ public final class EquipmentCatalog {
             for (JsonElement element : assets) {
                 JsonObject asset = element.getAsJsonObject();
                 String id = requiredString(asset, "id", resourceId);
-                String category = optionalString(asset, "category");
-                String title = optionalString(asset, "title");
-                entries.add(new Entry(id, category, title));
+                if (!id.startsWith(requiredPrefix) || id.length() == requiredPrefix.length()) {
+                    throw new IllegalStateException(
+                            "Invalid stable equipment ID '" + id + "' in " + resourceId
+                    );
+                }
+                entries.add(new Entry(
+                        id,
+                        optionalString(asset, "category"),
+                        optionalString(asset, "title")
+                ));
             }
             return List.copyOf(entries);
         } catch (Exception exception) {
