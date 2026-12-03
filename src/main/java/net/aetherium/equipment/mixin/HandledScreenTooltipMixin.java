@@ -2,6 +2,8 @@ package net.aetherium.equipment.mixin;
 
 import net.aetherium.equipment.AetheriumEquipmentClient;
 import net.aetherium.equipment.EquipmentMetadata;
+import net.aetherium.equipment.EquipmentComparison;
+import net.minecraft.client.MinecraftClient;
 import net.aetherium.equipment.InspectionTooltipRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -28,7 +30,12 @@ public abstract class HandledScreenTooltipMixin {
 
         EquipmentMetadata.resolve(slot.getStack(), AetheriumEquipmentClient.getCatalog())
                 .ifPresent(resolved -> {
-                    InspectionTooltipRenderer.render(context, slot.getStack(), resolved, mouseX, mouseY);
+                    MinecraftClient client = MinecraftClient.getInstance();
+                    EquipmentComparison.Result comparison = client.player == null ? null
+                            : EquipmentComparison.compare(resolved.entry(), resolved.view(),
+                                    client.player, AetheriumEquipmentClient.getCatalog());
+                    InspectionTooltipRenderer.render(context, slot.getStack(), resolved,
+                            comparison, mouseX, mouseY);
                     callback.cancel();
                 });
     }
