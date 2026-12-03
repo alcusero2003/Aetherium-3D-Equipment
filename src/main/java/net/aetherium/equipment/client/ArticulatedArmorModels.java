@@ -24,9 +24,7 @@ final class ArticulatedArmorModels {
     private record Style(float red, float green, float blue, int motif) { }
     private record CacheKey(String set, Part part) { }
 
-    private static final Identifier ARMOR_TEXTURE =
-            Identifier.of("minecraft", "textures/models/armor/iron_layer_1.png");
-    private static final Map<CacheKey, ModelPart> CACHE = new ConcurrentHashMap<>();
+private static final Map<CacheKey, ModelPart> CACHE = new ConcurrentHashMap<>();
 
     private ArticulatedArmorModels() { }
 
@@ -40,14 +38,15 @@ final class ArticulatedArmorModels {
 
         matrices.push();
         anchor.rotate(matrices);
-        int tint = 0xFF000000
-                | (Math.round(style.red() * 255.0f) << 16)
-                | (Math.round(style.green() * 255.0f) << 8)
-                | Math.round(style.blue() * 255.0f);
         shell.render(matrices,
-                consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(ARMOR_TEXTURE)),
-                light, OverlayTexture.DEFAULT_UV, tint);
+                consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(textureFor(set))),
+                light, OverlayTexture.DEFAULT_UV, 0xFFFFFFFF);
         matrices.pop();
+    }
+
+    private static Identifier textureFor(String set) {
+        return Identifier.of("aetherium_3d_equipment",
+                "textures/models/armor/" + set + "_layer_1.png");
     }
 
     private static String setFor(String id) {
