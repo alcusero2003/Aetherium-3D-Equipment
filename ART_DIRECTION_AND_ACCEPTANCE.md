@@ -6,7 +6,7 @@ This is the visual acceptance standard for every wearable armor set and every it
 
 - 250 registered forge entries: weapons, shields, fans, talismans and other catalogued equipment.
 - 20 armor pieces across five sets: Trono Celestial, Emperador Dragon, Abismo Eterno, Guardian de Jade and Coloso Ancestral.
-- Genesis 2 is the public source of truth. This client repository consumes its generated models and textures at build time; no private token is required to read it.
+- Genesis 2 remains private and is the source of truth. This client repository imports its generated models and textures at build time using the repository Actions secret `GENESIS2_READ_TOKEN` with read-only access.
 
 ## Visual quality rules
 
