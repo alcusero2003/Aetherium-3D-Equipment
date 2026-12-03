@@ -14,8 +14,65 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout client mod
         uses: actions/checkout@v4
+        with:
+          path: client-mod
+      - name: Checkout public Genesis 2 asset source
+        uses: actions/checkout@v4
+        with:
+          repository: alcusero2003/Aetherium-Genesis-2
+          ref: main
+          path: genesis2
+      - name: Set up Python and generate complete equipment assets
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate Genesis 2 weapon and armor models
+        working-directory: genesis2
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path("tools").resolve()))
+          from generate_forge_textures import generate_forge_textures
+          from generate_armor import generate as generate_armor
+          root = Path("resource-pack")
+          weapons = generate_forge_textures(root)
+          armor = generate_armor(root)
+          print(f"Generated {weapons} forge models and {armor} armor pieces")
+          if weapons != 250 or armor != 20:
+              raise SystemExit(f"Unexpected equipment totals: weapons={weapons}, armor={armor}")
+          PY
+      - name: Bundle equipment assets into client mod
+        run: |
+          set -euo pipefail
+          SRC="genesis2/resource-pack/assets/aetherium"
+          DST="client-mod/src/main/resources/assets/aetherium"
+          mkdir -p "$DST"
+          for folder in catalog models/item textures/item items; do
+            mkdir -p "$DST/$folder"
+            cp -a "$SRC/$folder/." "$DST/$folder/"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("client-mod/src/main/resources/assets/aetherium")
+          forge=json.loads((root/"catalog/forja.json").read_text())["assets"]
+          armor=json.loads((root/"catalog/armaduras.json").read_text())["assets"]
+          assert len(forge)==250, f"Expected 250 forge entries, got {len(forge)}"
+          assert len(armor)==20, f"Expected 20 armor entries, got {len(armor)}"
+          for entry in forge:
+              name=entry["id"].removeprefix("forja/")
+              assert (root/"models/item"/f"{name}.json").is_file(), f"Missing model: {name}"
+              assert (root/"textures/item"/f"{name}.png").is_file(), f"Missing texture: {name}"
+          for entry in armor:
+              name=entry["id"].removeprefix("armaduras/")
+              assert (root/"models/item"/f"{name}.json").is_file(), f"Missing armor model: {name}"
+              assert (root/"textures/item"/f"{name}.png").is_file(), f"Missing armor texture: {name}"
+          print("Verified every one of the 250 forge items and 20 armor pieces")
+          PY
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -26,10 +83,11 @@ jobs:
         with:
           gradle-version: '8.12'
       - name: Build mod
+        working-directory: client-mod
         run: gradle build
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: Aetherium-3D-Equipment
-          path: build/libs/*.jar
+          path: client-mod/build/libs/*.jar
           if-no-files-found: error
