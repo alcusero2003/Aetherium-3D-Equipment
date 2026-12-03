@@ -7,9 +7,12 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.math.RotationAxis;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Cosmetic first-person motion only. Paper remains authoritative for combat. */
 public final class WeaponMotionEngine {
+    private static final Map<Integer, Boolean> SHURIKEN_RELEASED = new ConcurrentHashMap<>();
     private WeaponMotionEngine() {}
 
     public static Optional<WeaponMotionProfile> profile(EquipmentMetadata.Resolved item) {
@@ -29,6 +32,22 @@ public final class WeaponMotionEngine {
         if (key.contains("talisman") || key.contains("talism")) return Optional.of(WeaponMotionProfile.TALISMAN);
         if (key.contains("sword") || key.contains("katana") || key.contains("espada") || key.contains("blade")) return Optional.of(WeaponMotionProfile.SWORD);
         return Optional.empty();
+    }
+
+    public static void updateShurikenRelease(net.minecraft.entity.player.PlayerEntity player,
+                                             net.minecraft.item.ItemStack stack, float swingProgress) {
+        if (player == null) return;
+        if (swingProgress <= 0.02f) {
+            SHURIKEN_RELEASED.remove(player.getId());
+            return;
+        }
+        if (swingProgress < 0.48f || SHURIKEN_RELEASED.getOrDefault(player.getId(), false)) return;
+        if (stack == null || stack.isEmpty()) return;
+        var resolved = net.aetherium.equipment.EquipmentMetadata.resolve(
+                stack, net.aetherium.equipment.AetheriumEquipmentClient.getCatalog());
+        if (resolved.isEmpty() || profile(resolved.get()).orElse(null) != WeaponMotionProfile.SHURIKEN) return;
+        SHURIKEN_RELEASED.put(player.getId(), true);
+        spawnShurikenVisual(player, stack);
     }
 
     /** Spawns a local-only item particle to depict the shuriken leaving the hand. */
