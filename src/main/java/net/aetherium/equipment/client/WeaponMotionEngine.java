@@ -62,7 +62,8 @@ public final class WeaponMotionEngine {
         projectile.setVelocity(direction.multiply(0.78));
         projectile.setYaw(player.getYaw());
         projectile.setPitch(player.getPitch());
-        world.addEntity(VISUAL_ENTITY_IDS.getAndDecrement(), projectile);
+        projectile.setId(VISUAL_ENTITY_IDS.getAndDecrement());
+        world.addEntity(projectile);
     }
 
     public static void animateFirstPerson(MatrixStack matrices, EquipmentMetadata.Resolved item,float swingProgress,Arm arm) {
