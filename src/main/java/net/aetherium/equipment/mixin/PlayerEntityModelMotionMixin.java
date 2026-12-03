@@ -64,7 +64,7 @@ public abstract class PlayerEntityModelMotionMixin {
         WeaponComboSequence combo = WeaponComboSequence.forSwing(p, comboBeat);
         float envelope = (float) Math.sin(Math.PI * Math.min(1.0f, progress));
         float snap = envelope * envelope * (1.0f + comboBeat * 0.08f);
-        PlayerEntityModel<?> model = (PlayerEntityModel<?>)(Object)this;
+        PlayerEntityModel model = (PlayerEntityModel)(Object)this;
         ModelPart striking = arm == Arm.RIGHT ? model.rightArm : model.leftArm;
         ModelPart balancing = arm == Arm.RIGHT ? model.leftArm : model.rightArm;
         float side = arm == Arm.RIGHT ? 1.0f : -1.0f;
