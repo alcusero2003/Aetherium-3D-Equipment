@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "Aetherium 3D Equipment",
   "description": "Optional client-side 3D armor and equipment rendering for AETHERIUM.",
-  "authors": ["AETHERIUM"],
+  "authors": [
+    "AETHERIUM"
+  ],
   "contact": {
     "sources": "https://github.com/alcusero2003/Aetherium-3D-Equipment"
   },
@@ -20,5 +22,8 @@
     "minecraft": "1.21.4",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "aetherium_3d_equipment.mixins.json"
+  ]
 }
