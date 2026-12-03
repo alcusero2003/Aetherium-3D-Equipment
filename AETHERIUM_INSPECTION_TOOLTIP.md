@@ -77,3 +77,14 @@ All optional fields are omitted when absent. The client must not invent seller, 
 ## Current status
 
 The client currently contains an implemented first-pass inspection panel (`InspectionTooltipRenderer`), a `HandledScreen` hover hook, and an `EquipmentMetadata` adapter that reads explicit stable IDs from `minecraft:custom_data`. The panel supports rarity accents, category labels, stat rows, abilities, provenance, item count and edge-aware placement. The independent Java 21 compile workflow has passed for the current mainline before the latest UI refinement. The full asset-import workflow still cannot check out private Genesis 2 and therefore skips asset generation and packaging. The exact marker emitted by the live Paper item provider remains unverified; the current adapter is a candidate contract, not proof of end-to-end server integration. In-game testing, full lore/enchantment preservation, scrollable overflow, comparison view and 3D preview remain future work.
+
+## Equipped-item comparison (first implementation)
+
+The hover pipeline now attempts a comparison against the matching equipped slot:
+- armor IDs containing the generated part names `casco`, `pechera`, `grebas`, or `botas` map to head/chest/legs/feet;
+- weapon categories map to the main hand;
+- only stats present on both marked AETHERIUM items are compared;
+- positive differences are highlighted as improvements and negative differences as reductions;
+- vanilla or unmarked equipment is not treated as AETHERIUM and is not compared.
+
+This is a first-pass numeric comparison, not a combat simulator. It cannot infer hidden Paper-side modifiers or class buffs until the server publishes those values through the stable metadata contract. The comparison source is the player's currently equipped stack in the matching slot. 3D turntable preview and custom worn-player armor geometry remain unimplemented and require separate renderer work and in-game visual QA.
