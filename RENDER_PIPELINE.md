@@ -30,6 +30,10 @@ Forge entries use the same layout with their forge item ID.
 
 The mod is client-only and does not require a Fabric server. A Paper plugin must identify its custom equipment stacks with a stable machine-readable marker that the client can read. Do not infer identity from localized item names or lore. Before enabling worn-armor replacement, confirm the exact marker emitted by the Paper item provider; otherwise ordinary vanilla armor could be incorrectly replaced.
 
+## Weapon gameplay integration
+
+The combat identity and Paper/Fabric boundary are defined in [WEAPON_GAMEPLAY_SYSTEM.md](WEAPON_GAMEPLAY_SYSTEM.md). In short, vanilla base items are carriers only: Paper must resolve a stable AETHERIUM weapon ID and apply the authoritative profile, while this client mod handles presentation. The client must not fabricate damage or cooldown behavior.
+
 ## Current state
 
 - Fabric 1.21.4 / Java 21 project compiles.
