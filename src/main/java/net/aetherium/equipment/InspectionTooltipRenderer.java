@@ -22,7 +22,7 @@ public final class InspectionTooltipRenderer {
     }
 
     public static void render(DrawContext context, ItemStack stack,
-                              EquipmentMetadata.Resolved resolved, int mouseX, int mouseY) {
+                              EquipmentMetadata.Resolved resolved, EquipmentComparison.Result comparison, int mouseX, int mouseY) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.textRenderer == null) return;
 
@@ -36,6 +36,7 @@ public final class InspectionTooltipRenderer {
         int abilityLines = view.abilities().size();
         int height = 58 + stats.size() * 13
                 + (abilityLines == 0 ? 0 : 23 + abilityLines * 12)
+                + (comparison == null ? 0 : 27 + comparison.rows().size() * 12)
                 + (view.provenance().isBlank() ? 0 : 18);
         int screenW = client.getWindow().getScaledWidth();
         int screenH = client.getWindow().getScaledHeight();
@@ -77,6 +78,25 @@ public final class InspectionTooltipRenderer {
                 int valueWidth = client.textRenderer.getWidth(value);
                 drawText(context, client, value, Math.max(valueX, right - valueWidth), top, TEXT);
                 top += 13;
+            }
+        }
+
+        if (comparison != null && top < y + height - 25) {
+            top += 2;
+            context.fill(left, top, right, top + 1, SEPARATOR);
+            top += 6;
+            drawText(context, client, "COMPARADO CON TU EQUIPO", left, top, accent);
+            top += 13;
+            drawText(context, client, trim(comparison.equippedName(), 31), left, top, MUTED);
+            top += 12;
+            for (EquipmentComparison.Row row : comparison.rows()) {
+                if (top > y + height - 14) break;
+                drawText(context, client, trim(row.label(), 14), left, top, MUTED);
+                String delta = row.delta();
+                int color = row.improvement() ? 0xFF78D69A : 0xFFFF8585;
+                int deltaWidth = client.textRenderer.getWidth(delta);
+                drawText(context, client, delta, right - deltaWidth, top, color);
+                top += 12;
             }
         }
 
