@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "aetherium_3d_equipment",
+  "version": "${version}",
+  "name": "Aetherium 3D Equipment",
+  "description": "Optional client-side 3D armor and equipment rendering for AETHERIUM.",
+  "authors": ["AETHERIUM"],
+  "contact": {
+    "sources": "https://github.com/alcusero2003/Aetherium-3D-Equipment"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.aetherium.equipment.AetheriumEquipmentClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
