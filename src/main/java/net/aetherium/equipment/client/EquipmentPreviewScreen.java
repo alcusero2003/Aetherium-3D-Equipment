@@ -51,6 +51,7 @@ public final class EquipmentPreviewScreen extends Screen {
                     modelCenterX + 34, modelBottom,
                     58, dragYaw + (float) (modelCenterX - mouseX),
                     (float) (modelTop + 45 - mouseY),
+                    0.0f,
                     client.player
             );
             drawEquipmentColumn(context, left + 14, top + 52);
@@ -111,9 +112,9 @@ public final class EquipmentPreviewScreen extends Screen {
     }
 
     @Override
-    public void mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (button == 0) dragging = false;
-        super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
