@@ -9,15 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Premium, responsive hover panel for explicitly marked AETHERIUM equipment. */
+/** Responsive AETHERIUM inspection card for explicitly marked equipment. */
 public final class InspectionTooltipRenderer {
-    private static final int WIDTH = 218;
-    private static final int BACKGROUND = 0xF20B0914;
-    private static final int INNER = 0xD9161024;
-    private static final int GOLD = 0xFFE2C27A;
-    private static final int TEXT = 0xFFF0EAF8;
-    private static final int MUTED = 0xFFB8AEC9;
-    private static final int DIVIDER = 0xFF59466F;
+    private static final int WIDTH = 232;
+    private static final int BACKGROUND = 0xF20A0A11;
+    private static final int INNER = 0xE0131420;
+    private static final int TEXT = 0xFFF1EDF8;
+    private static final int MUTED = 0xFFB8B4C5;
+    private static final int SEPARATOR = 0xFF514B61;
 
     private InspectionTooltipRenderer() {
     }
@@ -29,84 +28,92 @@ public final class InspectionTooltipRenderer {
 
         EquipmentCatalog.Entry entry = resolved.entry();
         EquipmentMetadata.View view = resolved.view();
+        int accent = rarityColor(view.rarity());
         String name = view.displayName().isBlank() ? entry.title() : view.displayName();
         String category = categoryName(entry.category());
-        List<String> stats = new ArrayList<>();
-        for (Map.Entry<String, String> stat : view.stats().entrySet()) {
-            stats.add(stat.getKey() + ": " + stat.getValue());
-        }
 
-        int height = 54 + stats.size() * 12
-                + (view.abilities().isEmpty() ? 0 : 20 + view.abilities().size() * 11)
-                + (view.provenance().isBlank() ? 0 : 16);
-        height = Math.max(78, Math.min(height, client.getWindow().getScaledHeight() - 12));
-
+        List<Map.Entry<String, String>> stats = new ArrayList<>(view.stats().entrySet());
+        int abilityLines = view.abilities().size();
+        int height = 58 + stats.size() * 13
+                + (abilityLines == 0 ? 0 : 23 + abilityLines * 12)
+                + (view.provenance().isBlank() ? 0 : 18);
         int screenW = client.getWindow().getScaledWidth();
         int screenH = client.getWindow().getScaledHeight();
-        int x = mouseX + 16;
+        height = Math.min(height, Math.max(86, screenH - 12));
+
+        int x = mouseX + 18;
         int y = mouseY + 12;
-        if (x + WIDTH > screenW - 6) x = mouseX - WIDTH - 14;
-        if (x < 6) x = 6;
+        if (x + WIDTH > screenW - 6) x = mouseX - WIDTH - 16;
+        x = Math.max(6, Math.min(x, screenW - WIDTH - 6));
         if (y + height > screenH - 6) y = screenH - height - 6;
-        if (y < 6) y = 6;
+        y = Math.max(6, y);
 
-        drawPanel(context, x, y, WIDTH, height);
-        int tx = x + 12;
-        int ty = y + 9;
-        context.fill(x + WIDTH - 35, y + 7, x + WIDTH - 8, y + 34, 0xFF30233D);
-        context.fill(x + WIDTH - 35, y + 7, x + WIDTH - 8, y + 8, GOLD);
-        context.drawItem(stack, x + WIDTH - 31, y + 11);
-        drawText(context, client, trim(name, 23), tx, ty, GOLD);
-        ty += 13;
-        String subtitle = category + raritySuffix(view.rarity(), view.level());
-        drawText(context, client, trim(subtitle, 32), tx, ty, MUTED);
-        ty += 13;
-        context.fill(tx, ty, x + WIDTH - 12, ty + 1, DIVIDER);
-        ty += 7;
+        drawPanel(context, x, y, WIDTH, height, accent);
+        int left = x + 12;
+        int right = x + WIDTH - 12;
+        int top = y + 9;
 
-        if (!stats.isEmpty()) {
-            for (String stat : stats) {
-                drawText(context, client, trim(stat, 34), tx, ty, TEXT);
-                ty += 12;
-                if (ty > y + height - 20) break;
-            }
+        // Item icon and identity header.
+        context.fill(right - 31, top - 1, right, top + 30, 0xFF252331);
+        context.fill(right - 31, top - 1, right, top + 1, accent);
+        context.drawItem(stack, right - 27, top + 3);
+        drawText(context, client, trim(name, 24), left, top, accent);
+        top += 13;
+        drawText(context, client, category + raritySuffix(view.rarity(), view.level()),
+                left, top, MUTED);
+        top += 13;
+        context.fill(left, top, right, top + 1, SEPARATOR);
+        top += 7;
+
+        if (stats.isEmpty()) {
+            drawText(context, client, "Equipo AETHERIUM", left, top, MUTED);
+            top += 14;
         } else {
-            drawText(context, client, "Equipo AETHERIUM", tx, ty, MUTED);
-            ty += 13;
-        }
-
-        if (!view.abilities().isEmpty() && ty < y + height - 16) {
-            ty += 2;
-            context.fill(tx, ty, x + WIDTH - 12, ty + 1, DIVIDER);
-            ty += 5;
-            drawText(context, client, "HABILIDADES", tx, ty, GOLD);
-            ty += 12;
-            for (String ability : view.abilities()) {
-                if (ty > y + height - 13) break;
-                drawText(context, client, "✦ " + trim(ability, 29), tx, ty, TEXT);
-                ty += 11;
+            int valueX = x + 139;
+            for (Map.Entry<String, String> stat : stats) {
+                if (top > y + height - 18) break;
+                drawText(context, client, trim(stat.getKey(), 20), left, top, MUTED);
+                String value = trim(stat.getValue(), 12);
+                int valueWidth = client.textRenderer.getWidth(value);
+                drawText(context, client, value, Math.max(valueX, right - valueWidth), top, TEXT);
+                top += 13;
             }
         }
 
-        if (!view.provenance().isBlank() && ty < y + height - 12) {
-            drawText(context, client, trim("Origen: " + view.provenance(), 32), tx, ty, MUTED);
+        if (!view.abilities().isEmpty() && top < y + height - 17) {
+            top += 2;
+            context.fill(left, top, right, top + 1, SEPARATOR);
+            top += 6;
+            drawText(context, client, "HABILIDADES Y RASGOS", left, top, accent);
+            top += 13;
+            for (String ability : view.abilities()) {
+                if (top > y + height - 14) break;
+                drawText(context, client, "✦ " + trim(ability, 31), left, top, TEXT);
+                top += 12;
+            }
         }
 
-        // Keep the hovered icon visible and provide a small item-count accent.
+        if (!view.provenance().isBlank() && top < y + height - 12) {
+            drawText(context, client, trim("Origen: " + view.provenance(), 34),
+                    left, top, MUTED);
+        }
         if (stack.getCount() > 1) {
-            drawText(context, client, "×" + stack.getCount(), x + WIDTH - 25, y + 9, MUTED);
+            String count = "×" + stack.getCount();
+            int countWidth = client.textRenderer.getWidth(count);
+            drawText(context, client, count, right - countWidth, y + height - 13, MUTED);
         }
     }
 
-    private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
+    private static void drawPanel(DrawContext context, int x, int y, int width,
+                                  int height, int accent) {
         context.fill(x, y, x + width, y + height, BACKGROUND);
         context.fill(x + 2, y + 2, x + width - 2, y + height - 2, INNER);
-        context.fill(x, y, x + width, y + 2, GOLD);
-        context.fill(x, y + height - 2, x + width, y + height, GOLD);
-        context.fill(x, y, x + 2, y + height, GOLD);
-        context.fill(x + width - 2, y, x + width, y + height, GOLD);
-        context.fill(x + 7, y + 6, x + 10, y + 9, GOLD);
-        context.fill(x + width - 10, y + height - 9, x + width - 7, y + height - 6, GOLD);
+        context.fill(x, y, x + width, y + 2, accent);
+        context.fill(x, y + height - 2, x + width, y + height, accent);
+        context.fill(x, y, x + 2, y + height, accent);
+        context.fill(x + width - 2, y, x + width, y + height, accent);
+        context.fill(x + 7, y + 6, x + 10, y + 9, accent);
+        context.fill(x + width - 10, y + height - 9, x + width - 7, y + height - 6, accent);
     }
 
     private static void drawText(DrawContext context, MinecraftClient client,
@@ -114,12 +121,26 @@ public final class InspectionTooltipRenderer {
         context.drawText(client.textRenderer, Text.literal(value), x, y, color, true);
     }
 
+    private static int rarityColor(String rarity) {
+        return switch (rarity.toLowerCase(java.util.Locale.ROOT)) {
+            case "common", "comun", "común" -> 0xFFB8B8B8;
+            case "uncommon", "poco_comun", "poco común" -> 0xFF79C77A;
+            case "rare", "raro" -> 0xFF68A9F2;
+            case "epic", "epico", "épico" -> 0xFFB58AE8;
+            case "legendary", "legendario" -> 0xFFFFC66D;
+            case "mythic", "mitico", "mítico", "divine", "divino" -> 0xFFFFE39A;
+            default -> 0xFFE2C27A;
+        };
+    }
+
     private static String categoryName(String category) {
         return switch (category.toLowerCase(java.util.Locale.ROOT)) {
-            case "armor", "armour" -> "ARMADURA";
-            case "shield" -> "ESCUDO";
-            case "weapon" -> "ARMA DE FORJA";
-            default -> "EQUIPO";
+            case "armor", "armour", "armadura" -> "ARMADURA";
+            case "shield", "escudo" -> "ESCUDO";
+            case "bow", "ranged", "arco" -> "ARMA A DISTANCIA";
+            case "staff", "magic", "magia" -> "ARMA MÁGICA";
+            case "weapon", "melee", "arma" -> "ARMA DE FORJA";
+            default -> "EQUIPO AETHERIUM";
         };
     }
 
