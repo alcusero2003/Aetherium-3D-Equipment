@@ -31,6 +31,19 @@ public final class WeaponMotionEngine {
         return Optional.empty();
     }
 
+    /** Spawns a local-only item particle to depict the shuriken leaving the hand. */
+    public static void spawnShurikenVisual(net.minecraft.entity.player.PlayerEntity player,
+                                           net.minecraft.item.ItemStack stack) {
+        if (player == null || stack == null || stack.isEmpty() || player.getWorld().isClient() == false) return;
+        var direction = player.getRotationVec(1.0f).normalize();
+        var origin = player.getEyePos().add(direction.multiply(0.48)).add(0.0, -0.16, 0.0);
+        var velocity = direction.multiply(0.72);
+        var effect = new net.minecraft.particle.ItemStackParticleEffect(
+                net.minecraft.particle.ParticleTypes.ITEM, stack.copyWithCount(1));
+        player.getWorld().addParticle(effect, origin.x, origin.y, origin.z,
+                velocity.x, velocity.y, velocity.z);
+    }
+
     public static void animateFirstPerson(MatrixStack matrices, EquipmentMetadata.Resolved item,float swingProgress,Arm arm) {
         if (swingProgress<=0.001f) return;
         Optional<WeaponMotionProfile> selected=profile(item);
