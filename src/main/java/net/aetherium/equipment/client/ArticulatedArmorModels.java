@@ -40,10 +40,13 @@ final class ArticulatedArmorModels {
 
         matrices.push();
         anchor.rotate(matrices);
+        int tint = 0xFF000000
+                | (Math.round(style.red() * 255.0f) << 16)
+                | (Math.round(style.green() * 255.0f) << 8)
+                | Math.round(style.blue() * 255.0f);
         shell.render(matrices,
                 consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(ARMOR_TEXTURE)),
-                light, OverlayTexture.DEFAULT_UV,
-                style.red(), style.green(), style.blue(), 1.0f);
+                light, OverlayTexture.DEFAULT_UV, tint);
         matrices.pop();
     }
 
