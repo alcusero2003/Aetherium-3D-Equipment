@@ -48,9 +48,9 @@ public final class EquipmentComparison {
                 double old = Double.parseDouble(oldValue);
                 double delta = next - old;
                 if (Math.abs(delta) < 0.0001) continue;
-                boolean higherIsBetter = !stat.getKey().equalsIgnoreCase("Velocidad")
-                        ? true : false;
-                boolean improvement = higherIsBetter ? delta > 0 : delta < 0;
+                // All currently exposed combat/defence stats are beneficial when higher.
+                // If a future stat is a cost (weight, stamina cost), give it a separate rule.
+                boolean improvement = delta > 0;
                 String signed = (delta > 0 ? "+" : "") + String.format(Locale.ROOT, "%.2f", delta);
                 rows.add(new Row(stat.getKey(), stat.getValue(), oldValue, signed, improvement));
             } catch (NumberFormatException ignored) {
