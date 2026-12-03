@@ -13,9 +13,11 @@ repositories {
     mavenCentral()
 }
 
-mixin {
-    add sourceSets.main, "aetherium_3d_equipment.refmap.json"
-    config "aetherium_3d_equipment.mixins.json"
+loom {
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName = "aetherium_3d_equipment.refmap.json"
+    }
 }
 
 dependencies {
@@ -23,7 +25,6 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    annotationProcessor "net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7"
 }
 
 processResources {
