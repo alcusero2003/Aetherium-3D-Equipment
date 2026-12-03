@@ -6,7 +6,8 @@
   "refmap": "aetherium_3d_equipment.refmap.json",
   "client": [
     "HandledScreenTooltipMixin",
-    "HeldItemRendererMotionMixin"
+    "HeldItemRendererMotionMixin",
+    "PlayerEntityModelMotionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
