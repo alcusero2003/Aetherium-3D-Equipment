@@ -42,6 +42,7 @@ The combat identity and Paper/Fabric boundary are defined in [WEAPON_GAMEPLAY_SY
 - CI asset validation checks all 250 forge entries and 20 armor pieces after the private Genesis 2 generators run.
 - The standalone compile workflow intentionally does not fetch Genesis 2.
 - Articulated worn-armor renderer is registered for player renderers. It resolves only `armaduras/` stable IDs and attaches separate head, torso, shoulder, leg and boot meshes to the corresponding animated `PlayerEntityModel` parts.
-- `ArticulatedArmorModels` now builds five distinct first-pass silhouettes/palettes (Trono Celestial, Emperador Dragón, Abismo Eterno, Guardián de Jade and Coloso Ancestral) from fitted 3D cuboids, rather than drawing item-display models at fixed world heights.
-- These are procedural prototype shells using the vanilla iron-armor texture as a temporary material. They are not the final high-detail authored meshes or bespoke texture atlases. Slim/classic fit, UV/material polish, clipping checks, and in-game visual QA remain open.
+- `ArticulatedArmorModels` builds five distinct first-pass fitted 3D silhouettes (Trono Celestial, Emperador Dragón, Abismo Eterno, Guardián de Jade and Coloso Ancestral) attached to animated player body parts.
+- Each dynasty now has its own generated 64x32 armor atlas: dark forged base, metallic bevels, rivets, edge highlights and a distinct heraldic sigil. `tools/generate_client_armor_textures.py` creates the five atlases plus a legacy fallback during both standalone and full-asset CI builds; the renderer no longer tints the vanilla iron texture.
+- The fitted cuboid meshes remain a first-pass prototype, not final high-detail authored meshes. Slim/classic fit, richer per-piece UV layouts, clipping checks, and in-game visual QA remain open.
 - The exact marker emitted by the Paper item provider is still unverified; no unmarked vanilla item is replaced.
