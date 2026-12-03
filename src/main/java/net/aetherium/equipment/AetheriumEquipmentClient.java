@@ -1,6 +1,9 @@
 package net.aetherium.equipment;
 
 import net.aetherium.equipment.client.EquipmentPreviewScreen;
+import net.aetherium.equipment.client.AetheriumArmorFeatureRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -33,6 +36,12 @@ public final class AetheriumEquipmentClient implements ClientModInitializer {
         } else {
             LOGGER.info("Genesis 2 equipment catalog is complete and ready for renderer lookup.");
         }
+
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
+            if (entityRenderer instanceof PlayerEntityRenderer) {
+                helper.register(new AetheriumArmorFeatureRenderer(entityRenderer));
+            }
+        });
 
         previewKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.aetherium_equipment.preview",
