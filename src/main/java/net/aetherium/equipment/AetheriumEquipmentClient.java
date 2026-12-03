@@ -1,0 +1,15 @@
+package net.aetherium.equipment;
+
+import net.fabricmc.api.ClientModInitializer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class AetheriumEquipmentClient implements ClientModInitializer {
+    public static final String MOD_ID = "aetherium_3d_equipment";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    @Override
+    public void onInitializeClient() {
+        LOGGER.info("AETHERIUM 3D Equipment client initialized. Renderers are being integrated in staged releases.");
+    }
+}
