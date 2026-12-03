@@ -53,7 +53,10 @@ public final class InspectionTooltipRenderer {
         drawPanel(context, x, y, WIDTH, height);
         int tx = x + 12;
         int ty = y + 9;
-        drawText(context, client, trim(name, 29), tx, ty, GOLD);
+        context.fill(x + WIDTH - 35, y + 7, x + WIDTH - 8, y + 34, 0xFF30233D);
+        context.fill(x + WIDTH - 35, y + 7, x + WIDTH - 8, y + 8, GOLD);
+        context.drawItem(stack, x + WIDTH - 31, y + 11);
+        drawText(context, client, trim(name, 23), tx, ty, GOLD);
         ty += 13;
         String subtitle = category + raritySuffix(view.rarity(), view.level());
         drawText(context, client, trim(subtitle, 32), tx, ty, MUTED);
