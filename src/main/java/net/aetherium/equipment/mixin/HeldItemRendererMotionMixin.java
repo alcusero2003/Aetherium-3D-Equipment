@@ -21,7 +21,9 @@ public abstract class HeldItemRendererMotionMixin {
     private void aetherium$animateMarkedWeapon(AbstractClientPlayerEntity player,float tickProgress,float pitch,
             Hand hand,float swingProgress,ItemStack stack,float equipProgress,MatrixStack matrices,
             VertexConsumerProvider vertexConsumers,int light,CallbackInfo ci) {
-        if (swingProgress<=0.001f || AetheriumEquipmentClient.getCatalog()==null) return;
+        if (AetheriumEquipmentClient.getCatalog()==null) return;
+        WeaponMotionEngine.updateShurikenRelease(player, stack, swingProgress);
+        if (swingProgress<=0.001f) return;
         EquipmentMetadata.resolve(stack,AetheriumEquipmentClient.getCatalog()).ifPresent(resolved ->
             WeaponMotionEngine.animateFirstPerson(matrices,resolved,swingProgress,
                 hand==Hand.MAIN_HAND?player.getMainArm():opposite(player.getMainArm())));
