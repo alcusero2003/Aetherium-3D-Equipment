@@ -3,6 +3,7 @@ package net.aetherium.equipment.client;
 import net.aetherium.equipment.AetheriumEquipmentClient;
 import net.aetherium.equipment.EquipmentMetadata;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -14,12 +15,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 
 /**
- * First live-worn 3D equipment pass. It only renders stacks whose stable ID
- * resolves in the AETHERIUM catalog; unrelated vanilla armor is untouched.
+ * Articulated attachment pass for catalog-marked AETHERIUM armor.
  *
- * The Genesis 2 item models are reused as articulated attachment pieces. Each
- * slot is anchored at the corresponding player body height so limb animation
- * remains driven by the player's normal render state.
+ * Each attachment inherits the corresponding vanilla player ModelPart pivot
+ * and rotation. This keeps head, torso, leg and foot pieces synchronized with
+ * the player's animation instead of placing every item at a fixed world height.
+ * The Genesis item model is still used as the mesh; dedicated fitted armor
+ * shells and slim/classic geometry variants remain a later asset pass.
  */
 public final class AetheriumArmorFeatureRenderer
         extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
@@ -35,22 +37,29 @@ public final class AetheriumArmorFeatureRenderer
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null || AetheriumEquipmentClient.getCatalog() == null) return;
 
-        renderSlot(state.equippedHeadStack, matrices, consumers, light, state, 1.48f, 0.62f);
-        renderSlot(state.equippedChestStack, matrices, consumers, light, state, 1.02f, 0.72f);
-        renderSlot(state.equippedLegsStack, matrices, consumers, light, state, 0.58f, 0.70f);
-        renderSlot(state.equippedFeetStack, matrices, consumers, light, state, 0.12f, 0.58f);
+        PlayerEntityModel model = getContextModel();
+
+        renderAttached(state.equippedHeadStack, model.head, matrices, consumers, light, state, 0.62f);
+        renderAttached(state.equippedChestStack, model.body, matrices, consumers, light, state, 0.72f);
+
+        // Leg armor follows each independently animated leg; boots follow the
+        // corresponding foot/leg pivot so walking and crouching stay aligned.
+        renderAttached(state.equippedLegsStack, model.leftLeg, matrices, consumers, light, state, 0.43f);
+        renderAttached(state.equippedLegsStack, model.rightLeg, matrices, consumers, light, state, 0.43f);
+        renderAttached(state.equippedFeetStack, model.leftLeg, matrices, consumers, light, state, 0.34f);
+        renderAttached(state.equippedFeetStack, model.rightLeg, matrices, consumers, light, state, 0.34f);
     }
 
-    private static void renderSlot(ItemStack stack, MatrixStack matrices,
-                                   VertexConsumerProvider consumers, int light,
-                                   PlayerEntityRenderState state, float y, float scale) {
+    private static void renderAttached(ItemStack stack, ModelPart anchor,
+                                       MatrixStack matrices, VertexConsumerProvider consumers,
+                                       int light, PlayerEntityRenderState state, float scale) {
         if (stack == null || stack.isEmpty()) return;
         if (EquipmentMetadata.resolve(stack, AetheriumEquipmentClient.getCatalog()).isEmpty()) return;
 
-        matrices.push();
-        matrices.translate(0.0, y, 0.0);
-        matrices.scale(scale, scale, scale);
         MinecraftClient client = MinecraftClient.getInstance();
+        matrices.push();
+        anchor.rotate(matrices);
+        matrices.scale(scale, scale, scale);
         client.getItemRenderer().renderItem(
                 stack,
                 ModelTransformationMode.NONE,
