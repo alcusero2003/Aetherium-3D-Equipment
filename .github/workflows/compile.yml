@@ -16,6 +16,14 @@ jobs:
     steps:
       - name: Checkout client mod
         uses: actions/checkout@v4
+      - name: Generate unique armor textures
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install texture generator dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Generate five dynasty armor atlases
+        run: python tools/generate_client_armor_textures.py
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
