@@ -23,7 +23,7 @@ Public visitors can clone and build the client repository, but reproducing the a
 
 ## Equipment inspection UI
 
-See [AETHERIUM_INSPECTION_TOOLTIP.md](AETHERIUM_INSPECTION_TOOLTIP.md) for the premium hover-inspection panel specification, responsive placement rules and verified metadata contract.
+See [AETHERIUM_INSPECTION_TOOLTIP.md](AETHERIUM_INSPECTION_TOOLTIP.md) for the premium hover-inspection panel, [PAPER_ITEM_METADATA_CONTRACT.md](PAPER_ITEM_METADATA_CONTRACT.md) for the stable Paper item marker and optional display fields. The client now contains the inventory/container hover renderer; live display requires the Paper item provider to write the documented marker.
 
 ## Weapon gameplay
 
