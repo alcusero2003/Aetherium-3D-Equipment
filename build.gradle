@@ -43,3 +43,13 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
+
+tasks.register('generateArmorTextures', Exec) {
+    group = 'aetherium'
+    description = 'Generates the five deterministic AETHERIUM fitted-armor texture atlases.'
+    commandLine 'python3', 'tools/generate_armor_textures.py'
+}
+
+tasks.named('processResources') {
+    dependsOn tasks.named('generateArmorTextures')
+}
