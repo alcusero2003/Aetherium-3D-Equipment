@@ -21,6 +21,14 @@ Genesis 2 remains private. The build workflow checks it out using a read-only Gi
 
 Public visitors can clone and build the client repository, but reproducing the asset-import step requires authorized read access to the private Genesis 2 source.
 
+## Equipment inspection UI
+
+See [AETHERIUM_INSPECTION_TOOLTIP.md](AETHERIUM_INSPECTION_TOOLTIP.md) for the premium hover-inspection panel specification, responsive placement rules and verified metadata contract.
+
+## Weapon gameplay
+
+See [WEAPON_GAMEPLAY_SYSTEM.md](WEAPON_GAMEPLAY_SYSTEM.md) for the 250-weapon combat identity and Paper/Fabric integration contract.
+
 ## Build
 
 Requires JDK 21 and Gradle 8.12+.
