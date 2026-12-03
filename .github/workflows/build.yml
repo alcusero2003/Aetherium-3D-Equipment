@@ -24,6 +24,7 @@ jobs:
           repository: alcusero2003/Aetherium-Genesis-2
           ref: main
           path: genesis2
+          token: ${{ secrets.GENESIS2_READ_TOKEN }}
       - name: Set up Python and generate complete equipment assets
         uses: actions/setup-python@v5
         with:
