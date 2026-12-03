@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.aetherium.equipment.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "aetherium_3d_equipment.refmap.json",
+  "client": [
+    "HandledScreenTooltipMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
