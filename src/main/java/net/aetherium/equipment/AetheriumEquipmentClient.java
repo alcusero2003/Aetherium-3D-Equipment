@@ -38,8 +38,8 @@ public final class AetheriumEquipmentClient implements ClientModInitializer {
         }
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
-            if (entityRenderer instanceof PlayerEntityRenderer) {
-                helper.register(new AetheriumArmorFeatureRenderer(entityRenderer));
+            if (entityRenderer instanceof PlayerEntityRenderer playerRenderer) {
+                helper.register(new AetheriumArmorFeatureRenderer(playerRenderer));
             }
         });
 
