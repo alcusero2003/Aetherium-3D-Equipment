@@ -38,6 +38,7 @@ The combat identity and Paper/Fabric boundary are defined in [WEAPON_GAMEPLAY_SY
 
 - Fabric 1.21.4 / Java 21 project compiles.
 - Catalog reader and stable-ID lookup index are implemented.
+- First-pass hover inspection panel and custom-data metadata adapter are implemented in the client source; the live Paper marker contract still needs verification.
 - CI asset validation checks all 250 forge entries and 20 armor pieces after the private Genesis 2 generators run.
 - The standalone compile workflow intentionally does not fetch Genesis 2.
 - Worn armor renderer, server marker adapter, and in-game visual QA are not yet complete.
